@@ -1,0 +1,712 @@
+{
+  "schema": "flagquantum_qiskit_user_regression_v1",
+  "started_at_utc": "2026-12-03T10:10:51.369750+00:00",
+  "source_zip_sha256": "907a493c68b88c8085b9002483a0f5867b8bd1e16571cd05f652e652173aefc6",
+  "versions": {
+    "flagquantum": "0.3.1",
+    "qiskit": "2.6.2",
+    "torch": "2.11.0+cu128",
+    "flagquantum-qiskit": "0.3.0"
+  },
+  "device": "cpu",
+  "precision": "complex128",
+  "torch_threads": 1,
+  "shots_per_circuit": 8192,
+  "seed_simulator": 20261118,
+  "seed_transpiler": 20261118,
+  "optimization_level": 1,
+  "independent_reference": "Qiskit Statevector of original unmeasured QASM circuit",
+  "input_preparation": "measure_all on a separate copy, then transpile to the tested backend",
+  "tolerances": {
+    "max_probability_absolute_error": 2e-09,
+    "probability_l1_error": 2e-08,
+    "family_alpha": 1e-08,
+    "sampling_max_bin_formula": "sqrt(log(2 * 2**n * 17 / alpha) / (2 * shots))",
+    "sampling_cdf_formula": "sqrt(log(2 * 17 / alpha) / (2 * shots))",
+    "description": "Hoeffding union bound over bins/circuits and DKW union bound over circuits; fixed before execution"
+  },
+  "circuits": [
+    {
+      "name": "4_49_16",
+      "passed": true,
+      "qasm_sha256": "b428ee8fd4e0dc1149f63da8b6d2d4d778639dcad048e75900258f797d5fe952",
+      "num_qubits": 4,
+      "original_instruction_count": 146,
+      "original_operations": {
+        "u3": 80,
+        "cx": 66
+      },
+      "manifest_source_gate_count": 16,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.005231000017374754,
+      "compile_seconds": 0.0051460000104270875,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 141,
+      "compiled_operations": {
+        "u": 70,
+        "cx": 66,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.06353959999978542,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500627e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.0485062999650836,
+      "shots_observed": 8192,
+      "counts": {
+        "1111": 8192
+      },
+      "sampling_max_bin_error": 2.536778223045393e-32,
+      "sampling_cdf_error": 6.056309127498333e-32,
+      "sampling_total_variation": 3.0281545637491664e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.13009329995838925
+    },
+    {
+      "name": "aj-e11_165",
+      "passed": true,
+      "qasm_sha256": "1634e1026882b0c4bf4e87894f0964b42c2da26b082ef29812c3789585c4478d",
+      "num_qubits": 4,
+      "original_instruction_count": 113,
+      "original_operations": {
+        "u3": 63,
+        "cx": 50
+      },
+      "manifest_source_gate_count": 13,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.003355699998792261,
+      "compile_seconds": 0.003731000004336238,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 110,
+      "compiled_operations": {
+        "u": 55,
+        "cx": 50,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.027039600012358278,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500626e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.04007180000189692,
+      "shots_observed": 8192,
+      "counts": {
+        "1000": 8192
+      },
+      "sampling_max_bin_error": 2.329911288073592e-32,
+      "sampling_cdf_error": 6.719342119893971e-32,
+      "sampling_total_variation": 3.3596710599469856e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.07908719999250025
+    },
+    {
+      "name": "aj-e11_168",
+      "passed": true,
+      "qasm_sha256": "5ccc204a3be13964fad20c6a460bc11e035ebeff30f06fe2310f289fbb3c50d4",
+      "num_qubits": 4,
+      "original_instruction_count": 68,
+      "original_operations": {
+        "u3": 36,
+        "cx": 32
+      },
+      "manifest_source_gate_count": 10,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.0020723999477922916,
+      "compile_seconds": 0.003450100019108504,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 69,
+      "compiled_operations": {
+        "cx": 32,
+        "u": 32,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.01787390001118183,
+      "max_probability_absolute_error": 2.631843152117647e-32,
+      "probability_l1_error": 3.6938071787887715e-32,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 1.0,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.02901589998509735,
+      "shots_observed": 8192,
+      "counts": {
+        "1000": 8192
+      },
+      "sampling_max_bin_error": 4.239378262190942e-32,
+      "sampling_cdf_error": 7.183494080285345e-32,
+      "sampling_total_variation": 3.5917470401426724e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.055965500010643154
+    },
+    {
+      "name": "cycle10_2_110",
+      "passed": true,
+      "qasm_sha256": "ae4fce9e02fe5982d3bfabe539d0a01e8474bd70ca06911ff95c0ae1e0fa5b99",
+      "num_qubits": 12,
+      "original_instruction_count": 18297,
+      "original_operations": {
+        "u3": 9203,
+        "cx": 9094
+      },
+      "manifest_source_gate_count": 19,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.974041200010106,
+      "compile_seconds": 0.03797939996002242,
+      "compiled_num_qubits": 12,
+      "compiled_instruction_count": 18236,
+      "compiled_operations": {
+        "u": 9129,
+        "cx": 9094,
+        "measure": 12,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 5.189003099978436,
+      "max_probability_absolute_error": 9.769962616701378e-15,
+      "probability_l1_error": 9.769962616702498e-15,
+      "reference_probability_sum": 0.999999999999988,
+      "flagquantum_probability_sum": 0.9999999999999782,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 5.71619579999242,
+      "shots_observed": 8192,
+      "counts": {
+        "000000000000": 8192
+      },
+      "sampling_max_bin_error": 1.199040866595169e-14,
+      "sampling_cdf_error": 1.199040866595169e-14,
+      "sampling_total_variation": 5.9952043329762366e-15,
+      "sampling_max_bin_tolerance": 0.04297926535771589,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 12.545515300007537
+    },
+    {
+      "name": "ham15_108",
+      "passed": true,
+      "qasm_sha256": "c8d09fd1e8b82567b7f7b9a9eed61ac4520a634dd570bb69e796fbd43d93c500",
+      "num_qubits": 15,
+      "original_instruction_count": 1532,
+      "original_operations": {
+        "u3": 952,
+        "cx": 580
+      },
+      "manifest_source_gate_count": 70,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.2942521999939345,
+      "compile_seconds": 0.00729390000924468,
+      "compiled_num_qubits": 15,
+      "compiled_instruction_count": 1210,
+      "compiled_operations": {
+        "u": 614,
+        "cx": 580,
+        "measure": 15,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.5289446000242606,
+      "max_probability_absolute_error": 1.9984014443252818e-15,
+      "probability_l1_error": 1.998401444325299e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.999999999999998,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.5888045000028796,
+      "shots_observed": 8192,
+      "counts": {
+        "000000000000000": 8192
+      },
+      "sampling_max_bin_error": 1.5037986769252132e-30,
+      "sampling_cdf_error": 1.0769117315485308e-29,
+      "sampling_total_variation": 5.384558657742655e-30,
+      "sampling_max_bin_tolerance": 0.04443125352832313,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 1.4596821999875829
+    },
+    {
+      "name": "ham7_104",
+      "passed": true,
+      "qasm_sha256": "9ff568b97bf3a43da06688e855fc54c7c735556e20444caff2755b5895467dc3",
+      "num_qubits": 7,
+      "original_instruction_count": 185,
+      "original_operations": {
+        "u3": 95,
+        "cx": 90
+      },
+      "manifest_source_gate_count": 23,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.005282800004351884,
+      "compile_seconds": 0.004212700005155057,
+      "compiled_num_qubits": 7,
+      "compiled_instruction_count": 183,
+      "compiled_operations": {
+        "cx": 90,
+        "u": 85,
+        "measure": 7,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.04508980002719909,
+      "max_probability_absolute_error": 8.881784197001252e-16,
+      "probability_l1_error": 8.881784197001254e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999991,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.06189699994865805,
+      "shots_observed": 8192,
+      "counts": {
+        "0000000": 8192
+      },
+      "sampling_max_bin_error": 2.380646652314007e-31,
+      "sampling_cdf_error": 4.220022957216379e-31,
+      "sampling_total_variation": 2.11001147860819e-31,
+      "sampling_max_bin_tolerance": 0.04044360911615506,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.12351259996648878
+    },
+    {
+      "name": "ham7_105",
+      "passed": true,
+      "qasm_sha256": "9d5241eb2b0b5a1fdd6cd85d6d7a0181cbfdf748649fed5fc1dc32887670ec4c",
+      "num_qubits": 7,
+      "original_instruction_count": 151,
+      "original_operations": {
+        "u3": 79,
+        "cx": 72
+      },
+      "manifest_source_gate_count": 21,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.0047265999601222575,
+      "compile_seconds": 0.004122899961657822,
+      "compiled_num_qubits": 7,
+      "compiled_instruction_count": 152,
+      "compiled_operations": {
+        "cx": 72,
+        "u": 72,
+        "measure": 7,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.03688129998045042,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500627e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.05538490001345053,
+      "shots_observed": 8192,
+      "counts": {
+        "0000000": 8192
+      },
+      "sampling_max_bin_error": 6.115933472303742e-32,
+      "sampling_cdf_error": 1.6121757202215955e-31,
+      "sampling_total_variation": 8.060878601107977e-32,
+      "sampling_max_bin_tolerance": 0.04044360911615506,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.1071088999742642
+    },
+    {
+      "name": "hwb4_49",
+      "passed": true,
+      "qasm_sha256": "0642d8d9fe6c55dfa490e5820e188d07ab63bfd22170cbff8c40fd5c3efd8ade",
+      "num_qubits": 4,
+      "original_instruction_count": 161,
+      "original_operations": {
+        "u3": 88,
+        "cx": 73
+      },
+      "manifest_source_gate_count": 17,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.0043320999830029905,
+      "compile_seconds": 0.003974299994297326,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 153,
+      "compiled_operations": {
+        "u": 75,
+        "cx": 73,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.03752460004761815,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500628e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.05176890001166612,
+      "shots_observed": 8192,
+      "counts": {
+        "0000": 8192
+      },
+      "sampling_max_bin_error": 1.0875317707780211e-31,
+      "sampling_cdf_error": 1.8170521405720313e-31,
+      "sampling_total_variation": 9.085260702860157e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.10465799999656156
+    },
+    {
+      "name": "hwb4_50",
+      "passed": true,
+      "qasm_sha256": "a26b555e921a6c6d3bba96bfd47004ba7043c7a758fe6c10b6f13457d8d1ce85",
+      "num_qubits": 4,
+      "original_instruction_count": 161,
+      "original_operations": {
+        "u3": 88,
+        "cx": 73
+      },
+      "manifest_source_gate_count": 16,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.004465999954845756,
+      "compile_seconds": 0.0039781000232324,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 150,
+      "compiled_operations": {
+        "u": 74,
+        "cx": 71,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.037399499968159944,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500628e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.05301569995936006,
+      "shots_observed": 8192,
+      "counts": {
+        "0000": 8192
+      },
+      "sampling_max_bin_error": 1.0875317707780211e-31,
+      "sampling_cdf_error": 1.7790717322044778e-31,
+      "sampling_total_variation": 8.895358661022389e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.10489580000285059
+    },
+    {
+      "name": "hwb5_53",
+      "passed": true,
+      "qasm_sha256": "9fe4ec5a001a9e0137785cf82e7114eb0e9944cbd2c089d8abf640e11d574a71",
+      "num_qubits": 5,
+      "original_instruction_count": 845,
+      "original_operations": {
+        "u3": 487,
+        "cx": 358
+      },
+      "manifest_source_gate_count": 55,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.021984999999403954,
+      "compile_seconds": 0.005197699996642768,
+      "compiled_num_qubits": 5,
+      "compiled_instruction_count": 752,
+      "compiled_operations": {
+        "u": 388,
+        "cx": 358,
+        "measure": 5,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.20407009997870773,
+      "max_probability_absolute_error": 1.7763568394002505e-15,
+      "probability_l1_error": 1.776356839400255e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999982,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.3138561000232585,
+      "shots_observed": 8192,
+      "counts": {
+        "00000": 8192
+      },
+      "sampling_max_bin_error": 3.9866273100258995e-31,
+      "sampling_cdf_error": 2.050286730823091e-30,
+      "sampling_total_variation": 1.0251433654115451e-30,
+      "sampling_max_bin_tolerance": 0.03938366190948849,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.5699718999676406
+    },
+    {
+      "name": "hwb5_55",
+      "passed": true,
+      "qasm_sha256": "47e45147819f083086f0a5ff0060eeb0b574f62d37e50ed7d526254a92115c97",
+      "num_qubits": 5,
+      "original_instruction_count": 244,
+      "original_operations": {
+        "u3": 133,
+        "cx": 111
+      },
+      "manifest_source_gate_count": 24,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.008146700041834265,
+      "compile_seconds": 0.003981299989391118,
+      "compiled_num_qubits": 5,
+      "compiled_instruction_count": 233,
+      "compiled_operations": {
+        "u": 116,
+        "cx": 111,
+        "measure": 5,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.06790219998219982,
+      "max_probability_absolute_error": 1.3322676295501878e-15,
+      "probability_l1_error": 1.332267629550188e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999987,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.08544669998809695,
+      "shots_observed": 8192,
+      "counts": {
+        "00000": 8192
+      },
+      "sampling_max_bin_error": 2.1780884116749986e-31,
+      "sampling_cdf_error": 3.611992723435819e-31,
+      "sampling_total_variation": 1.8059963617179097e-31,
+      "sampling_max_bin_tolerance": 0.03938366190948849,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.17536970000946894
+    },
+    {
+      "name": "hwb6_58",
+      "passed": true,
+      "qasm_sha256": "c713a5a78155f93ba514b291730af3440d07a646141488b9569ba73f9b29d4d3",
+      "num_qubits": 6,
+      "original_instruction_count": 344,
+      "original_operations": {
+        "u3": 185,
+        "cx": 159
+      },
+      "manifest_source_gate_count": 42,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.011809999996330589,
+      "compile_seconds": 0.004365200002212077,
+      "compiled_num_qubits": 6,
+      "compiled_instruction_count": 330,
+      "compiled_operations": {
+        "u": 164,
+        "cx": 159,
+        "measure": 6,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.09411869995528832,
+      "max_probability_absolute_error": 1.7763568394002505e-15,
+      "probability_l1_error": 1.776356839400251e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999982,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.1188191999681294,
+      "shots_observed": 8192,
+      "counts": {
+        "000000": 8192
+      },
+      "sampling_max_bin_error": 1.6788802355097392e-31,
+      "sampling_cdf_error": 5.779673493513259e-31,
+      "sampling_total_variation": 2.88983674675663e-31,
+      "sampling_max_bin_tolerance": 0.03991715385483561,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.24256759998388588
+    },
+    {
+      "name": "mod10_171",
+      "passed": true,
+      "qasm_sha256": "39f5d6529fcc2dbd1a356e734e59cae237490481fb1368cc1e4faa5f86fc1cb1",
+      "num_qubits": 4,
+      "original_instruction_count": 142,
+      "original_operations": {
+        "u3": 79,
+        "cx": 63
+      },
+      "manifest_source_gate_count": 10,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.004622299980837852,
+      "compile_seconds": 0.004181800002697855,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 135,
+      "compiled_operations": {
+        "u": 69,
+        "cx": 61,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.0380643000244163,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500627e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.05953860003501177,
+      "shots_observed": 8192,
+      "counts": {
+        "1000": 8192
+      },
+      "sampling_max_bin_error": 5.800160657493819e-32,
+      "sampling_cdf_error": 1.5015102168095726e-31,
+      "sampling_total_variation": 7.507551084047862e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.11234330001752824
+    },
+    {
+      "name": "mod10_176",
+      "passed": true,
+      "qasm_sha256": "c52c010260c0e7eb84cd37a4d232e7255196bcbfc5449e1974a90a2aec9625d9",
+      "num_qubits": 4,
+      "original_instruction_count": 109,
+      "original_operations": {
+        "u3": 62,
+        "cx": 47
+      },
+      "manifest_source_gate_count": 7,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.0031869999947957695,
+      "compile_seconds": 0.0036642999621108174,
+      "compiled_num_qubits": 4,
+      "compiled_instruction_count": 100,
+      "compiled_operations": {
+        "u": 50,
+        "cx": 45,
+        "measure": 4,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.029136399971321225,
+      "max_probability_absolute_error": 4.440892098500626e-16,
+      "probability_l1_error": 4.440892098500626e-16,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999996,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.043013399990741163,
+      "shots_observed": 8192,
+      "counts": {
+        "1000": 8192
+      },
+      "sampling_max_bin_error": 2.4599129738187918e-32,
+      "sampling_cdf_error": 5.668157630962038e-32,
+      "sampling_total_variation": 2.834078815481019e-32,
+      "sampling_max_bin_tolerance": 0.03884284334251512,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.08441360003780574
+    },
+    {
+      "name": "mod5adder_127",
+      "passed": true,
+      "qasm_sha256": "3f6a95578ae5e0d72a340c70292d7c592c421294e7a7f697e92c4bf3b241dbde",
+      "num_qubits": 6,
+      "original_instruction_count": 373,
+      "original_operations": {
+        "u3": 236,
+        "cx": 137
+      },
+      "manifest_source_gate_count": 21,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.012520499993115664,
+      "compile_seconds": 0.004691799986176193,
+      "compiled_num_qubits": 6,
+      "compiled_instruction_count": 305,
+      "compiled_operations": {
+        "u": 161,
+        "cx": 137,
+        "measure": 6,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.08737269998528063,
+      "max_probability_absolute_error": 1.3322676295501878e-15,
+      "probability_l1_error": 1.3322676295501908e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999987,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.11485540005378425,
+      "shots_observed": 8192,
+      "counts": {
+        "000000": 8192
+      },
+      "sampling_max_bin_error": 7.810630086899351e-31,
+      "sampling_cdf_error": 1.4118484270757837e-30,
+      "sampling_total_variation": 7.059242135378918e-31,
+      "sampling_max_bin_tolerance": 0.03991715385483561,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.23402019997593015
+    },
+    {
+      "name": "mod5adder_128",
+      "passed": true,
+      "qasm_sha256": "87d9f1e2aeecae8647d2ce0d888905fcfe1ab6e66cbea72ac8e032e08044cb19",
+      "num_qubits": 6,
+      "original_instruction_count": 205,
+      "original_operations": {
+        "u3": 119,
+        "cx": 86
+      },
+      "manifest_source_gate_count": 15,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.0075332000269554555,
+      "compile_seconds": 0.004547299991827458,
+      "compiled_num_qubits": 6,
+      "compiled_instruction_count": 192,
+      "compiled_operations": {
+        "u": 99,
+        "cx": 86,
+        "measure": 6,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.057455700007267296,
+      "max_probability_absolute_error": 1.1102230246251565e-15,
+      "probability_l1_error": 1.110223024625157e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999989,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.07420879998244345,
+      "shots_observed": 8192,
+      "counts": {
+        "000000": 8192
+      },
+      "sampling_max_bin_error": 4.681727153214532e-31,
+      "sampling_cdf_error": 5.247993975335357e-31,
+      "sampling_total_variation": 2.6239969876676784e-31,
+      "sampling_max_bin_tolerance": 0.03991715385483561,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.15177989995572716
+    },
+    {
+      "name": "mod5adder_129",
+      "passed": true,
+      "qasm_sha256": "2aa7915185078286cd566b7250cbdd4eb8650f9ef2fc7823dff1ba85110cb918",
+      "num_qubits": 6,
+      "original_instruction_count": 203,
+      "original_operations": {
+        "u3": 121,
+        "cx": 82
+      },
+      "manifest_source_gate_count": 17,
+      "note": "Manifest source gate count describes pre-export source, not parsed QASM instruction count",
+      "reference_seconds": 0.006111699971370399,
+      "compile_seconds": 0.0038395000156015158,
+      "compiled_num_qubits": 6,
+      "compiled_instruction_count": 191,
+      "compiled_operations": {
+        "u": 102,
+        "cx": 82,
+        "measure": 6,
+        "barrier": 1
+      },
+      "exact_flagquantum_seconds": 0.05024069995852187,
+      "max_probability_absolute_error": 1.3322676295501878e-15,
+      "probability_l1_error": 1.332267629550188e-15,
+      "reference_probability_sum": 1.0,
+      "flagquantum_probability_sum": 0.9999999999999987,
+      "reference_support_above_1e_minus12": 1,
+      "backend_run_seconds": 0.0691025999840349,
+      "shots_observed": 8192,
+      "counts": {
+        "000000": 8192
+      },
+      "sampling_max_bin_error": 1.7755684108169896e-31,
+      "sampling_cdf_error": 3.8814384504173485e-31,
+      "sampling_total_variation": 1.9407192252086738e-31,
+      "sampling_max_bin_tolerance": 0.03991715385483561,
+      "sampling_cdf_tolerance": 0.036599741707453046,
+      "total_seconds": 0.1370075000450015
+    }
+  ],
+  "finished_at_utc": "2026-12-03T10:11:07.823002+00:00",
+  "all_passed": true
+}

@@ -1,5 +1,12 @@
 # Benchmark 选型与探索记录
 
+## 适配器端到端耗时（0.3.0 新入口）
+
+`python benchmarks/run_adapter.py --device cpu --qubits 8 --shots 128` 使用真实 Qiskit→适配器→FQ→Result 路径，分别记录 transpile、准备/转换、执行以及剩余结果包装和调度耗时；默认带 UTC 时间戳新文件，错误也保留。CUDA 示例加 `--device cuda:0 --precision single`，各阶段边界同步。
+
+它只使用 GHZ 末端采样和确定性反馈两个自构造工作负载，检查解析输出支持集/总shots，不是新的通用 benchmark 套件、Aer 对比或峰值内存测量。执行耗时包括 FQ 采样与 Python 动态控制，不冒称纯 kernel 时间；仪表开销也在结果中。以下 QASMBench 仍用于原生引擎比较，两套计时边界不能混为一谈。
+
+
 当前采用容易复现的轻量方案：**固定 3 个公开 QASMBench 输入，用独立进程分别执行 FlagQuantum 与 Aer，再对照 Qiskit Statevector。** 无需安装新的 benchmark 框架。完整候选调研保留在 [方案比较](research.md)。
 
 此次选择的是 QFT 4 比特、QAOA 6 比特、Ising 10 比特，来源固定到上游 commit `357b942396d5c2b7cbc1c229c585a6ef5ccaebac`。线路来自公开套件，执行器和比较规则由本项目编写，不称为 QASMBench 官方认证。`nv-quantum-benchmarks` 和 qibojit-benchmarks 作为未来规模化计时框架备选，尚未安装或接入。

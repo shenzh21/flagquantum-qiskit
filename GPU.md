@@ -1,5 +1,8 @@
 # 单卡 CUDA 接入与验证
 
+当前源码为 0.3.0；以下 2026-11-23 报告是 GPU 接通阶段的历史实测，不等于新版本验收。当前验证见 [VALIDATION.md](VALIDATION.md)，当前使用契约见 [CONTRACT.md](CONTRACT.md)。可运行 `python -m flagquantum_qiskit --device cuda:0 --precision single` 检查前置条件，再执行真实线路；不会自动回退 CPU。
+
+
 状态：2026-11-23，本次源码更新纳入 CUDA 单精度与双精度；安装 Windows Triton 后，原生默认单精度 probe 和两精度适配器最终验收均已通过；版本仍为 0.2.0，不发布新 wheel。历史 CPU wheel 不包含本轮 CUDA 实现。下面的命令供本轮源码使用，不表示任意机器已经验证。整体交付与已知未修复问题见 [交付整理](docs/delivery-2026-11-23.md)。下方阶段记录的未推送描述指记录形成当时。
 
 ## 环境与依赖

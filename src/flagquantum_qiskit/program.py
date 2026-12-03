@@ -19,6 +19,7 @@ from flagquantum.ecosystem.qiskit import import_qiskit
 
 from .fq_ops import matrix_from_qiskit
 from .target import GATES, is_standard_gate
+from .errors import error_context
 
 # 仅接受这些已实现的 Aer 保存指令；不能将其他 save 变体当成默认保存。
 SAVES = {"save_statevector", "save_probabilities", "save_probabilities_dict", "save_expval"}
@@ -98,125 +99,130 @@ def compile_program(circuit, request, *, total_qubits=None, qmap=None, cmap=None
         wires = tuple(qmap[q] for q in item.qubits)
         bits = tuple(cmap[c] for c in item.clbits)
         node = Node(op.name, op, wires, bits)
-        if _is_class(op, Barrier):
-            # 当前模型不模拟时长；屏障不产生量子演化，原始注解由 sidecar 保留。
-            continue
-        if _is_class(op, Measure) or _is_class(op, Reset):
-            # 这两类节点直接使用映射后的位；实际坍缩与 reset 留给 FQ。
+        with error_context("instruction", circuit=circuit.name, instruction=index,
+                           operation=op.name, qubits=list(wires)):
+            if _is_class(op, Barrier):
+                # 当前模型不模拟时长；屏障不产生量子演化，原始注解由 sidecar 保留。
+                continue
+            if _is_class(op, Measure) or _is_class(op, Reset):
+                # 这两类节点直接使用映射后的位；实际坍缩与 reset 留给 FQ。
+                nodes.append(node)
+                continue
+            if isinstance(op, (IfElseOp, WhileLoopOp)):
+                # 先验证条件引用，再编译所有分支；while 的体处于循环上下文。
+                validate_condition(op.condition, cmap)
+                node.payload = [block(body, item, loop=in_loop or isinstance(op, WhileLoopOp))
+                                for body in op.blocks]
+            elif isinstance(op, ForLoopOp):
+                values, parameter, body = op.params
+                if len(values) > request.max_loop_iterations:
+                    raise QiskitError("For loop exceeds max_loop_iterations")
+                # 同一词法循环体的重复展开共用保存标签，不算多个独立保存位置。
+                before = set(labels)
+                node.payload = []
+                for value in values:
+                    # 预算是整棵编译树共享的总展开次数，不只是当前 for 的长度。
+                    expansion[0]+=1
+                    if expansion[0]>request.max_loop_iterations:
+                        raise QiskitError("Compiled loop expansion exceeds max_loop_iterations")
+                    labels.clear(); labels.update(before)
+                    # 只绑定此 for 的局部参数；strict=False 允许该参数未被体引用。
+                    bound = body if parameter is None else body.assign_parameters({parameter: value}, strict=False)
+                    node.payload.append(block(bound, item, loop=True))
+                if len(values)==0:
+                    bound=body if parameter is None else body.assign_parameters({parameter:0},strict=False)
+                    block(bound,item,loop=True)  # 即使零次循环也预检不可达的循环体。
+            elif isinstance(op, SwitchCaseOp):
+                # 保留 case 标签与编译块的配对，默认分支由执行器在匹配失败后选择。
+                validate_value(op.target, cmap)
+                node.payload = [(cases, block(body, item)) for cases, body in op.cases_specifier()]
+            elif isinstance(op, (BreakLoopOp, ContinueLoopOp)):
+                # 编译只检查词法位置；真正的跳出/继续在执行时通过信号传播。
+                if not in_loop:
+                    raise QiskitError("break/continue must appear in a loop")
+            elif op.name in SAVES and type(op).__module__.startswith("qiskit_aer."):
+                # Aer 标签直接成为 Result.data 的键，必须避开计数/内存保留键。
+                label = op.label
+                if label in ("counts","memory"):
+                    raise QiskitError(f"Save label conflicts with a reserved result key: {label}")
+                if label in labels:
+                    raise QiskitError(f"Duplicate save label: {label}")
+                labels.add(label)
+                subtype = getattr(op, "_subtype", None)
+                # statevector 没有平均子类型；其余保存支持平均、累加或逐次列表。
+                # c_ 前缀表示按保存时的经典值分组，不能丢掉前缀按普通保存处理。
+                valid = {"single", "list", "c_single", "c_list"} if op.name == "save_statevector" else {
+                    "average", "accum", "list", "c_average", "c_accum", "c_list"}
+                if subtype not in valid:
+                    raise QiskitError(f"Unsupported save subtype: {subtype}")
+                if op.name == "save_statevector" and (len(wires) != n or set(wires) != set(range(n))):
+                    raise QiskitError("save_statevector requires all qubits exactly once; partial statevector saving is unsupported")
+                # 此处是单标签的保守入场估计；动态访问次数和 conditional 新分组
+                # 还要由执行期 Saves 累计计费，不能仅依靠这里的 shots 估计。
+                retained = request.shots if subtype.endswith("list") else 1
+                size = (16 if op.name == "save_statevector" else 8) * 2**len(wires)
+                if size * retained > request.max_memory_bytes:
+                    raise QiskitError("Saved output exceeds memory budget")
+            elif op.name == "set_statevector" and type(op).__module__.startswith("qiskit_aer."):
+                # 完整替态要求全体量子位按线路顺序传入，禁止对子系统直接替振幅。
+                if wires != tuple(range(n)):
+                    raise QiskitError("set_statevector requires all qubits in circuit order. "
+                                     "Default transpile may elide SWAP without transforming the state array. "
+                                     "Re-transpile the ORIGINAL circuit with routing_method='none' and no reordered initial_layout. "
+                                     "See https://github.com/shenzh21/flagquantum-qiskit/issues/1")
+                vector=torch.as_tensor(op.params[0],dtype=dtype)
+                tolerance=1e-6 if dtype==torch.complex64 else 1e-10
+                if vector.ndim!=1 or vector.numel()!=2**n or not bool(torch.isfinite(vector).all()) or abs(float(vector.abs().square().sum())-1)>tolerance:
+                    raise QiskitError("set_statevector requires a finite normalized full state vector")
+                # 仅做输入的 LSB→MSB 索引转换及复制，不在适配器中演化量子态。
+                node.payload=vector.reshape([2]*n).permute(tuple(reversed(range(n)))).reshape(1,-1).clone().to(request.device)
+            elif _is_class(op, Initialize):
+                # 从 Initialize 的定义取 StatePreparation，保留字符串、整数与向量
+                # 三种输入已被 Qiskit 解析后的语义；不能把 params 统一当向量重建。
+                body = QuantumCircuit(len(wires))
+                preparation = next(item.operation for item in op.definition.data
+                                   if isinstance(item.operation, StatePreparation))
+                body.append(preparation, range(len(wires)))
+                # 这里只合成准备态的门序列，reset/全幅替态由执行器按原 qargs 处理。
+                # 准备线路使用局部位，编译时再映射到 initialize 在外层的目标位。
+                lowered = transpile(body, basis_gates=list(GATES), optimization_level=0)
+                node.payload = compile_program(lowered, request, total_qubits=n,
+                    qmap={q: wires[i] for i, q in enumerate(lowered.qubits)}, cmap=cmap,
+                    labels=labels, in_loop=in_loop, expansion=expansion)
+            elif _is_class(op, UnitaryGate):
+                # 在矩阵转换前估计局部存储，并检查幺正性；矩阵乘态仍由 FQ 执行。
+                if 16 * 4**len(wires) * 4 > request.max_memory_bytes:
+                    raise QiskitError("Unitary matrix exceeds memory budget")
+                matrix = matrix_from_qiskit(op.to_matrix(), len(wires), dtype, request.device)
+                identity = torch.eye(matrix.shape[0], dtype=dtype, device=request.device)
+                if not bool(torch.allclose(matrix.conj().T @ matrix, identity, atol=1e-6 if dtype==torch.complex64 else 1e-10, rtol=0)):
+                    raise QiskitError("Unitary matrix is not unitary")
+                node.kind = "gate"; node.payload = Instruction("unitary", wires, matrix=matrix)
+            elif op.name in ("kraus", "quantum_channel"):
+                # noise 模块负责验证指令来源、维度和通道表示，payload 是局部算符。
+                from .noise import channel_operators
+                node.kind = "channel"
+                node.payload = tuple(value.to(request.device) for value in channel_operators(
+                    op, dtype=dtype, max_memory_bytes=request.max_memory_bytes))
+            elif is_standard_gate(op):
+                # 类型必须属于已支持门集，开放控制态需用户先转译为受支持门。
+                if getattr(op, "ctrl_state", None) != getattr(GATES[op.name], "ctrl_state", None):
+                    raise QiskitError("Unsupported open control state; transpile first")
+                for value in op.params:
+                    if not math.isfinite(float(value)):
+                        raise QiskitError("Gate parameters must be finite")
+                body = QuantumCircuit(n)
+                # 标签只从导入副本移除，原 op 仍保留标签以供后续门噪声匹配。
+                copied = op.to_mutable(); copied.label = None
+                body.append(copied, wires)
+                node.kind = "gate"
+                node.payload = import_qiskit(body, allow_lossy=False).ir.instructions[0]
+            else:
+                # 不凭名字猜测未知自定义指令，也不使用有损导入跳过其语义。
+                raise QiskitError(f"Unsupported instruction {index}: {op.name}")
+            if getattr(op, "condition", None) is not None:
+                validate_condition(op.condition, cmap)
             nodes.append(node)
-            continue
-        if isinstance(op, (IfElseOp, WhileLoopOp)):
-            # 先验证条件引用，再编译所有分支；while 的体处于循环上下文。
-            validate_condition(op.condition, cmap)
-            node.payload = [block(body, item, loop=in_loop or isinstance(op, WhileLoopOp))
-                            for body in op.blocks]
-        elif isinstance(op, ForLoopOp):
-            values, parameter, body = op.params
-            if len(values) > request.max_loop_iterations:
-                raise QiskitError("For loop exceeds max_loop_iterations")
-            # 同一词法循环体的重复展开共用保存标签，不算多个独立保存位置。
-            before = set(labels)
-            node.payload = []
-            for value in values:
-                # 预算是整棵编译树共享的总展开次数，不只是当前 for 的长度。
-                expansion[0]+=1
-                if expansion[0]>request.max_loop_iterations:
-                    raise QiskitError("Compiled loop expansion exceeds max_loop_iterations")
-                labels.clear(); labels.update(before)
-                # 只绑定此 for 的局部参数；strict=False 允许该参数未被体引用。
-                bound = body if parameter is None else body.assign_parameters({parameter: value}, strict=False)
-                node.payload.append(block(bound, item, loop=True))
-            if len(values)==0:
-                bound=body if parameter is None else body.assign_parameters({parameter:0},strict=False)
-                block(bound,item,loop=True)  # 即使零次循环也预检不可达的循环体。
-        elif isinstance(op, SwitchCaseOp):
-            # 保留 case 标签与编译块的配对，默认分支由执行器在匹配失败后选择。
-            validate_value(op.target, cmap)
-            node.payload = [(cases, block(body, item)) for cases, body in op.cases_specifier()]
-        elif isinstance(op, (BreakLoopOp, ContinueLoopOp)):
-            # 编译只检查词法位置；真正的跳出/继续在执行时通过信号传播。
-            if not in_loop:
-                raise QiskitError("break/continue must appear in a loop")
-        elif op.name in SAVES and type(op).__module__.startswith("qiskit_aer."):
-            # Aer 标签直接成为 Result.data 的键，必须避开计数/内存保留键。
-            label = op.label
-            if label in ("counts","memory"):
-                raise QiskitError(f"Save label conflicts with a reserved result key: {label}")
-            if label in labels:
-                raise QiskitError(f"Duplicate save label: {label}")
-            labels.add(label)
-            subtype = getattr(op, "_subtype", None)
-            # statevector 没有平均子类型；其余保存支持平均、累加或逐次列表。
-            # c_ 前缀表示按保存时的经典值分组，不能丢掉前缀按普通保存处理。
-            valid = {"single", "list", "c_single", "c_list"} if op.name == "save_statevector" else {
-                "average", "accum", "list", "c_average", "c_accum", "c_list"}
-            if subtype not in valid:
-                raise QiskitError(f"Unsupported save subtype: {subtype}")
-            if op.name == "save_statevector" and wires != tuple(range(n)):
-                raise QiskitError("save_statevector requires all qubits in circuit order")
-            # 此处是单标签的保守入场估计；动态访问次数和 conditional 新分组
-            # 还要由执行期 Saves 累计计费，不能仅依靠这里的 shots 估计。
-            retained = request.shots if subtype.endswith("list") else 1
-            size = (16 if op.name == "save_statevector" else 8) * 2**len(wires)
-            if size * retained > request.max_memory_bytes:
-                raise QiskitError("Saved output exceeds memory budget")
-        elif op.name == "set_statevector" and type(op).__module__.startswith("qiskit_aer."):
-            # 完整替态要求全体量子位按线路顺序传入，禁止对子系统直接替振幅。
-            if wires != tuple(range(n)):
-                raise QiskitError("set_statevector requires all qubits in circuit order")
-            vector=torch.as_tensor(op.params[0],dtype=dtype)
-            tolerance=1e-6 if dtype==torch.complex64 else 1e-10
-            if vector.ndim!=1 or vector.numel()!=2**n or not bool(torch.isfinite(vector).all()) or abs(float(vector.abs().square().sum())-1)>tolerance:
-                raise QiskitError("set_statevector requires a finite normalized full state vector")
-            # 仅做输入的 LSB→MSB 索引转换及复制，不在适配器中演化量子态。
-            node.payload=vector.reshape([2]*n).permute(tuple(reversed(range(n)))).reshape(1,-1).clone().to(request.device)
-        elif _is_class(op, Initialize):
-            # 从 Initialize 的定义取 StatePreparation，保留字符串、整数与向量
-            # 三种输入已被 Qiskit 解析后的语义；不能把 params 统一当向量重建。
-            body = QuantumCircuit(len(wires))
-            preparation = next(item.operation for item in op.definition.data
-                               if isinstance(item.operation, StatePreparation))
-            body.append(preparation, range(len(wires)))
-            # 这里只合成准备态的门序列，reset/全幅替态由执行器按原 qargs 处理。
-            # 准备线路使用局部位，编译时再映射到 initialize 在外层的目标位。
-            lowered = transpile(body, basis_gates=list(GATES), optimization_level=0)
-            node.payload = compile_program(lowered, request, total_qubits=n,
-                qmap={q: wires[i] for i, q in enumerate(lowered.qubits)}, cmap=cmap,
-                labels=labels, in_loop=in_loop, expansion=expansion)
-        elif _is_class(op, UnitaryGate):
-            # 在矩阵转换前估计局部存储，并检查幺正性；矩阵乘态仍由 FQ 执行。
-            if 16 * 4**len(wires) * 4 > request.max_memory_bytes:
-                raise QiskitError("Unitary matrix exceeds memory budget")
-            matrix = matrix_from_qiskit(op.to_matrix(), len(wires), dtype, request.device)
-            identity = torch.eye(matrix.shape[0], dtype=dtype, device=request.device)
-            if not bool(torch.allclose(matrix.conj().T @ matrix, identity, atol=1e-6 if dtype==torch.complex64 else 1e-10, rtol=0)):
-                raise QiskitError("Unitary matrix is not unitary")
-            node.kind = "gate"; node.payload = Instruction("unitary", wires, matrix=matrix)
-        elif op.name in ("kraus", "quantum_channel"):
-            # noise 模块负责验证指令来源、维度和通道表示，payload 是局部算符。
-            from .noise import channel_operators
-            node.kind = "channel"
-            node.payload = tuple(value.to(request.device) for value in channel_operators(
-                op, dtype=dtype, max_memory_bytes=request.max_memory_bytes))
-        elif is_standard_gate(op):
-            # 类型必须属于已支持门集，开放控制态需用户先转译为受支持门。
-            if getattr(op, "ctrl_state", None) != getattr(GATES[op.name], "ctrl_state", None):
-                raise QiskitError("Unsupported open control state; transpile first")
-            for value in op.params:
-                if not math.isfinite(float(value)):
-                    raise QiskitError("Gate parameters must be finite")
-            body = QuantumCircuit(n)
-            # 标签只从导入副本移除，原 op 仍保留标签以供后续门噪声匹配。
-            copied = op.to_mutable(); copied.label = None
-            body.append(copied, wires)
-            node.kind = "gate"
-            node.payload = import_qiskit(body, allow_lossy=False).ir.instructions[0]
-        else:
-            # 不凭名字猜测未知自定义指令，也不使用有损导入跳过其语义。
-            raise QiskitError(f"Unsupported instruction {index}: {op.name}")
-        if getattr(op, "condition", None) is not None:
-            validate_condition(op.condition, cmap)
-        nodes.append(node)
     return Program(nodes, phase, cmap)
 
 

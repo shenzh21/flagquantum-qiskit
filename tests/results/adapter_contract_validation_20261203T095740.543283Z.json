@@ -1,0 +1,105 @@
+{
+  "schema": "adapter_contract_validation_v1",
+  "created_utc": "20261203T095740.543283Z",
+  "adapter_version": "0.3.0",
+  "base_commit": "db2f45594a8475255e3e6983d881992aa56bb86d",
+  "status": "local working tree; not committed or published",
+  "suites": {
+    "cpu": {
+      "tests": 263,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 21,
+      "passed": 242,
+      "seconds": 88.989,
+      "report": "tests/results/adapter_contract_cpu_20261203T094911.5014916Z.xml",
+      "actual_cuda_cases": 0
+    },
+    "cuda": {
+      "tests": 263,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 263,
+      "seconds": 103.321,
+      "report": "tests/results/adapter_contract_cuda_20261203T095100.2877670Z.xml",
+      "actual_cuda_cases": 21
+    }
+  },
+  "wheel_checks": [
+    {
+      "report": "tests/results/adapter_wheel_cpu_20261203T095329.3378374Z.json",
+      "device": "cpu",
+      "sha256": "7523e79035718099d5c48cd6f3b5567f51b70b4b5ffe998d0f0baac98de146a3"
+    },
+    {
+      "report": "tests/results/adapter_wheel_cuda_20261203T095430.6578131Z.json",
+      "device": "cuda:0",
+      "sha256": "7523e79035718099d5c48cd6f3b5567f51b70b4b5ffe998d0f0baac98de146a3"
+    }
+  ],
+  "adapter_timing_checks": [
+    "benchmarks/results/adapter_20261203T095511.585602Z.json",
+    "benchmarks/results/adapter_20261203T095520.427681Z.json"
+  ],
+  "all_passed": true,
+  "commands": {
+    "cpu": "PYTHONPATH=<checkout>/src .venv/Scripts/python.exe -m pytest -q --junitxml=<new UTC timestamp path>",
+    "cuda": "PYTHONPATH=<checkout>/src .cache/gpu-research/venv/Scripts/python.exe -m pytest -q --junitxml=<new UTC timestamp path>",
+    "build": ".venv/Scripts/python.exe -m build --wheel --no-isolation --outdir .cache/adapter-030/dist",
+    "wheel": "<CPU or CUDA interpreter> tools/check_wheel.py <wheel> [--device cuda:0] --output <new UTC timestamp path>"
+  },
+  "source_import": "D:\\vscodeprojs\\zhiyuan\\flagquantum-qiskit\\src\\flagquantum_qiskit\\__init__.py",
+  "limitations": [
+    "GitHub workflow configured and YAML parsed; not yet executed on GitHub.",
+    "Dependency installation on a new machine not tested; wheel checks reuse installed dependencies.",
+    "set_statevector default-transpile issue remains protected; Issue #1 not closed.",
+    "Known initialize phase and correlated-readout differences remain documented.",
+    "Timing script smoke: 4 qubits/16 shots, two small self-designed workloads; no speedup conclusion or peak-memory measurement."
+  ],
+  "checks": {
+    "syntax_and_doc_links": true,
+    "workflow_yaml": true,
+    "examples": [
+      "state_output.py",
+      "diagnose_and_validate.py"
+    ]
+  },
+  "historical_files_byte_identical": 58,
+  "source_sha256": {
+    "src/flagquantum_qiskit/backend.py": "a6d5575d29c2836d8a1d7dea1fe6540bc17f8de76b8845fc480547e8fa892d5e",
+    "src/flagquantum_qiskit/capabilities.py": "47345e0bfd2f891859fad263c8300c8f8b1dc9ff43db324700d892f88528571f",
+    "src/flagquantum_qiskit/contracts.py": "97edea25687917e0f9fb2aa73155df34d65002e3ada3c9e8114f5946297ca280",
+    "src/flagquantum_qiskit/conversion.py": "8d7fedfbdf611c5508c1cebd2d1898425edc0550f2a4f98023bc1278358d5936",
+    "src/flagquantum_qiskit/diagnostics.py": "51f3294e4b54e0cbc1f583eb406f6eb7ff6b1ce6619f804860a384e183359aa4",
+    "src/flagquantum_qiskit/engine.py": "6deea9522be64b788a226fed5d7e297423eac5608ed816809264384f1db8810c",
+    "src/flagquantum_qiskit/errors.py": "631605ad527c0908b4a5d36caba01dd2c14884629bd0bf58c6cd8234e9a8dd91",
+    "src/flagquantum_qiskit/fq_ops.py": "f6df7c213dee49b899b1589569120cb59d07129218a30e5d6284abadd8af8f03",
+    "src/flagquantum_qiskit/job.py": "d9fbb5e1d34464af4381ca4b1230c8a0eaa5791e8433fbc5b26af18b960a9e51",
+    "src/flagquantum_qiskit/noise.py": "8571093c936d10d5cc83c56a5d655a7057f7d8b0ca0e100160fb9f43a85fb206",
+    "src/flagquantum_qiskit/program.py": "1c15e010ccdb3fbdc1ab17c28475dffc61ece6930c121598117ff22a4f145ca2",
+    "src/flagquantum_qiskit/results.py": "bb641cdb1dcb94042cc9b77fb1aa79ba25ff5fb63d0b3486c3da7763d4ae42d4",
+    "src/flagquantum_qiskit/target.py": "671baacae781728b74e6f6e2c4d51f3e713fdcfbaab8e1b3905b4fd748623f33",
+    "src/flagquantum_qiskit/trajectory.py": "7e873ebaff03ef2f60d653317bef521b3420451cc61dc62f81871d752626af01",
+    "src/flagquantum_qiskit/validation.py": "159aab3ed9047324dfca6f6888f152875ecb31630b0ceca5348254b0fc91657c",
+    "src/flagquantum_qiskit/_version.py": "aed07e214aac88fea89ce7b1f7401e54c5b1d51055166b60137cd3b0ed3f9034",
+    "src/flagquantum_qiskit/__init__.py": "fb6edf670cf97e6959e846584a5991db2504668eea46c8b876e750e03050e0e8",
+    "src/flagquantum_qiskit/__main__.py": "09f4df82bb9f00095387e33ea637c2f9cb1175102739ac4016a1c5bb2eae20c1",
+    "tests/test_adapter_contract.py": "7abed8780581d760372192097623ece60f1a6e666a41f03e5028babd374b3ec3",
+    "tests/test_aer_compatibility.py": "6b8746b5a6bfe0c7149a6ada73e5f7b5eead4733d2a0ff6aec8cef1dbb1c13b4",
+    "tests/test_backend.py": "dac913e89362f9c50d836d8f1301fb0b0fc7b373e5d544ec31460a02ffa50636",
+    "tests/test_benchmarks.py": "c33d3ad9e70f85d68ad20e7dfb6976a4509bfc8d1dda4b87b8fe143c21c81460",
+    "tests/test_conversion.py": "c890a5fd82370323dca0b49621218dc79f60f8b15b17e85e7346fa472926fc06",
+    "tests/test_dynamic.py": "34965145c572567a0998d645f146868dd52fdd479d6ab4d4c2bef48076e25c0a",
+    "tests/test_gate_semantics.py": "c05875b45d8d878b2b1d74500a67cc5824ef7eac67471335ae09cea6a77c2a72",
+    "tests/test_gpu.py": "d6735d1ce5ebd83c9948ee435bbe17f404a5a45a42b32d22f8579fc8b6031f25",
+    "tests/test_noise.py": "7f96a5a7a8d3e925c5cad3cc46c55602892980a61df0a0bb00ce1d80ae378f97",
+    "tests/test_primitives.py": "1a9a19e8dae0a908aacfe610d81d0118ae088e70d971d0cb66e64df1c2f7a463",
+    "tests/test_user_circuits.py": "a15f5835845c5fee0676e726d6b502cd2aeeca9fd56473fd0b5678ce6f04a96e",
+    "pyproject.toml": "74efcfe1c71b630fad7abf3a34d1fe1838375ad9240cc3075faa698310cc75bb",
+    "tools/check_wheel.py": "6b72af115cac223f6edd9912ba05f8bfe55cff50e09c444a0a2edfa3e2fe6a0e",
+    "benchmarks/run_adapter.py": "3b5cd0d26e789573d986ab4d3ac9d2ca4b67c1a0ae21989078e889487d4c669e",
+    ".github/workflows/cpu.yml": "296029010a7b553d8ede36a168a3f12dcce05b010c03505805b5232deba2b10c"
+  },
+  "wheel_sources_match_workspace": true
+}

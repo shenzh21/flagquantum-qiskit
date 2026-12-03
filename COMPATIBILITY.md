@@ -1,6 +1,8 @@
-# 0.2 基础 Aer 功能兼容矩阵
+# 0.3.0 接口兼容矩阵
 
-对照 Qiskit 2.6.2 / Aer 0.18.4，计算依赖真实 FlagQuantum 0.3.1；2026-11-19。支持指经过本项目测试的接口子集，不意味着复刻 Aer 所有选项。验证数量与运行证据见 [VALIDATION.md](VALIDATION.md)。
+对照 Qiskit 2.6.2 / Aer 0.18.4，计算依赖真实 FlagQuantum 0.3.1；当前源码契约更新于 2026-12-03。支持指经过本项目测试的接口子集，不意味着复刻 Aer 所有选项。验证数量与运行证据见 [VALIDATION.md](VALIDATION.md)。
+
+状态分类和输入/输出/错误承诺以 [CONTRACT.md](CONTRACT.md) 为准，可用 `capabilities()` 查询。新增 `validate` 与 `run` 共用预检；诊断 CLI 只证明前置条件，完整测试结论见本轮验证。
 
 | 类别 | 已接通的接口与语义 | 明确边界 |
 |---|---|---|
@@ -8,7 +10,7 @@
 | 参数 | assign_parameters；parameter_binds每线路一个字典、等长值列表按index配对；含global_phase | 不做笛卡尔积；执行前不能有未绑定参数 |
 | 标准门 | id,h,x,y,z,s,sdg,t,tdg,rx,ry,rz,p,u,cx,cz,swap，measure/reset | 其他门先transpile；未知custom不能仅凭name冒充支持门；开放控制先分解 |
 | 初态/矩阵 | initialize字符串/整数/复向量、子集reset+prepare；UnitaryGate；全寄存器set_statevector可中途覆盖 | 有限/归一化/幺正预检；statevector覆盖要求全位且顺序一致；不支持set_density_matrix |
-| 状态保存 | save_statevector默认最后一次，pershot列表，conditional经典hex分组 | 全寄存器；返回Statevector容器；不支持save_density_matrix/unitary/stabilizer |
+| 状态保存 | save_statevector默认最后一次，pershot列表，conditional经典hex分组 | 全寄存器完整排列可接受；返回提交线路物理位序的 Statevector，不逆转 layout；不支持save_density_matrix/unitary/stabilizer |
 | 概率/期望 | save_probabilities/probabilities_dict，qargs顺序；save_expval的Pauli组合；average/unnormalized累加/pershot/conditional | probabilities_dict为整数键；不支持save_expval_var；重复label或counts/memory保留键拒绝 |
 | 中途测量/reset | 真FQ坍缩/reset；量子位到经典位映射；初始经典0；重复写位覆盖 | 不返回自动逐步轨迹 |
 | 经典控制 | if/else，for含局部参数，while，switch含default，嵌套break/continue；Bool/Uint表达式 | 不支持Store/standalone Var、Float/Duration、stretches；每shot与for编译展开有预算 |
@@ -29,9 +31,11 @@
 7. Aer是可选的指令/NoiseModel对象来源，核心Bell、动态与V2线路可以不导入Aer。生产不得调用Aer.run/BasicSimulator/Statevector演化；Statevector容器和局部Kraus表示转换不是替代计算引擎。
 8. canonical顺序全幅 initialize 清除旧态和旧分支相位，再乘顶层 circuit.global_phase；set_statevector 则清除此前全部相位且不重加顶层 phase。Aer0.18.4 在 initialize 中先给准备向量乘顶层相位：全幅顺序分支直接替换旧态，而逆序全幅/部分分支 reset 后作用准备态，可能同时保留旧态相位，形成额外相位因子。本工具后者采用 reset+prepare，没有额外重乘顶层相位，因此保存振幅存在真实 API 兼容差异；所诊断组合的密度/观测等价不能代替逐振幅一致。目前尚未更改实现。[相位探针](tests/results/diagnostics/statevector-differences/phase_probe.json) 和 [Aer initialize 源码](https://github.com/Qiskit/qiskit-aer/blob/0.18.4/src/simulators/statevector/statevector_state.hpp#L984) 提供机制依据，不以这些特例放宽一般理想相位验收。
 
-## 全局状态指令的转译限制（未修复）
+## 全局状态指令的转译限制（部分修复）
 
-[Issue #1](https://github.com/shenzh21/flagquantum-qiskit/issues/1) 跟踪此项。默认优化级别 2/3 消去 SWAP 后，完整 `save_statevector` / `set_statevector` 的 qargs 可能被排列；当前后端仍要求标准顺序并拒绝。save 与 set 需要分别修复，不能盲目删掉检查。全连接后端可临时使用 `routing_method="none"`，且不主动重排 initial_layout。详见 [研究](docs/state-directive-research-20261123_150203.md)与 [可运行复现](docs/research/state-directives/README.md)。
+0.3.0 已允许 `save_statevector` 覆盖全寄存器的完整排列；其输出遵守提交线路的物理位序，不根据 qargs 或最终 layout 重排。缺位仍拒绝。
+
+[Issue #1](https://github.com/shenzh21/flagquantum-qiskit/issues/1) 的 `set_statevector` 问题仍开放：默认优化级别 2/3 消去 SWAP 后可能只排列 qargs，而不转换振幅数组。后端保留标准顺序检查，错误提示要求回到原始线路使用 `routing_method="none"`，且不主动重排 initial_layout。详见 [历史研究](docs/state-directive-research-20261123_150203.md)；旧复现报告记录的是修复前 save/set 均被拒绝的状态。
 
 ## CUDA 接入状态（2026-11-23）
 

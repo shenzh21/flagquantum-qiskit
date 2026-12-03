@@ -42,6 +42,9 @@ from .program import compile_program
 from .noise import prepare_noise
 # 通用路径的执行器：逐 shot 协调经典控制，并调用 FQ 的量子数值入口。
 from .trajectory import Execution
+from ._version import __version__
+from .capabilities import capabilities
+from .errors import error_context
 
 
 class FlagQuantumBackend(BackendV2):
@@ -77,7 +80,7 @@ class FlagQuantumBackend(BackendV2):
         # 不是 FlagQuantum 依赖库的版本，也不是 BackendV2 接口版本。
         super().__init__(
             name="flagquantum_cpu",
-            backend_version="0.2.0",
+            backend_version=__version__,
             description="FlagQuantum CPU/CUDA statevector Qiskit adapter",
         )
 
@@ -140,6 +143,54 @@ class FlagQuantumBackend(BackendV2):
         make_request({**dict(self.options), **fields}, self._max_memory_mb)
         super().set_options(**fields)
 
+    def capabilities(self):
+        """查询实现契约与本实例上限；结果为独立字典，不探测 GPU。"""
+        report = capabilities()
+        report["limits"] = {"num_qubits": self.num_qubits, "max_memory_mb": self._max_memory_mb,
+                            "shots": [1, 1_000_000], "max_loop_iterations": [1, 1_000_000]}
+        report["target_operations"] = sorted(self.target.operation_names)
+        return report
+
+    def _prepare(self, run_input, parameter_binds, options):
+        """run/validate 共用完整预检；仅准备表示，不演化或采样。
+
+        噪声和矩阵准备可能分配主存/显存；预检成功不保证执行期不会超预算。
+        run 内只调用一次；用户额外调用 validate 后再 run 会再次预检。
+        """
+        with error_context("options"):
+            request = make_request({**dict(self.options), **options}, self._max_memory_mb)
+        with error_context("input"):
+            circuits = expand_inputs(run_input, parameter_binds)
+        with error_context("noise"):
+            dtype = torch.complex128 if request.precision == "double" else torch.complex64
+            noise = prepare_noise(request.noise_model, dtype=dtype,
+                                  max_memory_bytes=request.max_memory_bytes).to(request.device)
+        work = []
+        for index, circuit in enumerate(circuits):
+            with error_context("validation", experiment=index, circuit=circuit.name):
+                validate_circuit(circuit, self.num_qubits, request)
+            with error_context("conversion", experiment=index, circuit=circuit.name):
+                if is_fast(circuit, noise.active):
+                    work.append((True, prepare_circuit(circuit)))
+                else:
+                    work.append((False, (compile_program(circuit, request), capture_sidecar(circuit))))
+        return request, circuits, noise, work
+
+    def validate(self, run_input, parameter_binds=None, **options):
+        """在执行前检查整个批次，返回逐实验摘要，失败抛出 AdapterError。
+
+        不隐式转译，不演化/采样，不改变默认选项，不创建 Job，不保留准备态。
+        参数绑定和 run 使用同一路径；控制流不可达分支也按既有规则检查。
+        """
+        request, circuits, noise, work = self._prepare(run_input, parameter_binds, options)
+        return {"valid": True, "execution_tested": False,
+                "device": request.device, "precision": request.precision,
+                "experiments": [
+                    {"index": i, "name": circuit.name, "num_qubits": circuit.num_qubits,
+                     "num_clbits": circuit.num_clbits, "path": "terminal_sampling" if fast else "trajectory"}
+                    for i, (circuit, (fast, _)) in enumerate(zip(circuits, work))],
+                "limitations": "Representation preparation only; runtime loops, numerical failures and peak memory are not proven safe."}
+
     def run(self, run_input, parameter_binds=None, **options):
         """同步执行单线路或线路批次，返回已经完成的 FlagQuantumJob。
 
@@ -150,40 +201,7 @@ class FlagQuantumBackend(BackendV2):
         本次 options 临时覆盖实例默认选项，不会修改 self.options。
         请求、结构或执行失败直接抛出异常；不会返回伪成功的 Job。
         """
-        # 1. 构造本次请求：校验选项，并将内存设置按 1024**2 换算为字节。
-        # request 保存只属于本次调用的设置，避免污染后续 run。
-        request = make_request({**dict(self.options), **options}, self._max_memory_mb)
-
-        # 2. 统一为线路序列，并在需要时用 assign_parameters 生成绑定副本。
-        # 顺序为输入线路顺序，再按该线路的绑定值索引展开。
-        circuits = expand_inputs(run_input, parameter_binds)
-
-        # 3. dtype 在此用于噪声算子的转换；执行器也按 request.precision
-        # 选择相同精度。prepare_noise(None) 返回不活动的噪声计划。
-        # 噪声表示在整个批次开始前转换一次，各实验共享这一数值快照。
-        dtype = torch.complex128 if request.precision == "double" else torch.complex64
-        noise = prepare_noise(
-            request.noise_model,
-            dtype=dtype,
-            max_memory_bytes=request.max_memory_bytes,
-        ).to(request.device)
-
-        # 4. 先为全部实验做基础检查和转换，再开始任何实验的量子执行。
-        # 这能提前发现后续线路的结构/导入错误，但运行时仍可能发生循环
-        # 超预算、输出预算不足或引擎错误，并不保证所有错误都能预知。
-        # work 的每项是 (是否使用末端采样路径, 该路径需要的准备数据)。
-        work = []
-        for circuit in circuits:
-            validate_circuit(circuit, self.num_qubits, request)
-            if is_fast(circuit, noise.active):
-                # 只接受符合限制的标准门、barrier 和末尾测量，且无活动噪声。
-                # PreparedCircuit 内含严格导入的 FQ IR、sidecar 和转换报告。
-                work.append((True, prepare_circuit(circuit)))
-            else:
-                # 初始化、矩阵门、保存、动态控制或噪声等走通用路径。
-                # program 保留可执行语义；sidecar 保留用户侧表示信息，
-                # 不把任意 metadata 直接传给 FQ，也不再次逆转 layout。
-                work.append((False, (compile_program(circuit, request), capture_sidecar(circuit))))
+        request, circuits, noise, work = self._prepare(run_input, parameter_binds, options)
 
         # 5. 整次提交共用一个 job_id；experiments 按展开后的顺序收集结果。
         # sidecars 与 experiments 一一对应，最终随 Job 提供给调用者查询。
@@ -198,46 +216,48 @@ class FlagQuantumBackend(BackendV2):
                 request,
                 seed_simulator=None if request.seed_simulator is None else (request.seed_simulator + index) % (2**63),
             )
-            if fast:
-                # 6A. 由 FQ Circuit.sample 产生量子位样本，再按照测量写入
-                # 顺序映射到经典位；make_result 负责 counts/memory 的封装。
-                samples = engine.execute(prepared, current)
-                result = make_result(
-                    prepared,
-                    samples,
-                    current,
-                    backend_name=self.name,
-                    backend_version=self.backend_version,
-                    job_id=job_id,
-                )
-                # 此 Result 只有一个实验，取出其记录以便随后统一组装批次。
-                experiments.append(result.to_dict()["results"][0])
-                sidecars.append(prepared.sidecar)
-            else:
-                # 6B. 通用执行器逐 shot 解释经典条件、循环和保存位置，
-                # 量子门/坍缩/reset/通道仍调用 FQ；每个实验创建新的执行器。
-                program, sidecar = prepared
-                data, info = Execution(program, sidecar, current, noise).execute()
-                experiments.append({
-                    "shots": current.shots,
-                    "success": True,
-                    # data 可含 counts、memory 和用户命名的保存输出；
-                    # 无输出请求的线路也可能返回空字典，不强行补测量。
-                    "data": data,
-                    "header": {
-                        "name": sidecar.name,
-                        # memory_slots 是经典位数，creg_sizes 描述各寄存器；
-                        # Qiskit 据此格式化位串及多寄存器分隔，而非再次模拟。
-                        "memory_slots": sidecar.memory_slots,
-                        "creg_sizes": [list(x) for x in sidecar.creg_sizes],
-                        # header.metadata 保留调用者的线路 metadata。
-                        "metadata": sidecar.metadata,
-                    },
-                    # 实验级 metadata 则记录引擎版本、精度、方法与种子等。
-                    # 它与上面的用户 metadata 分开，避免互相覆盖。
-                    "metadata": {"flagquantum_qiskit": info},
-                })
-                sidecars.append(sidecar)
+            with error_context("execution", experiment=index, circuit=circuits[index].name,
+                               device=current.device, precision=current.precision):
+                if fast:
+                    # 6A. 由 FQ Circuit.sample 产生量子位样本，再按照测量写入
+                    # 顺序映射到经典位；make_result 负责 counts/memory 的封装。
+                    samples = engine.execute(prepared, current)
+                    result = make_result(
+                        prepared,
+                        samples,
+                        current,
+                        backend_name=self.name,
+                        backend_version=self.backend_version,
+                        job_id=job_id,
+                    )
+                    # 此 Result 只有一个实验，取出其记录以便随后统一组装批次。
+                    experiments.append(result.to_dict()["results"][0])
+                    sidecars.append(prepared.sidecar)
+                else:
+                    # 6B. 通用执行器逐 shot 解释经典条件、循环和保存位置，
+                    # 量子门/坍缩/reset/通道仍调用 FQ；每个实验创建新的执行器。
+                    program, sidecar = prepared
+                    data, info = Execution(program, sidecar, current, noise).execute()
+                    experiments.append({
+                        "shots": current.shots,
+                        "success": True,
+                        # data 可含 counts、memory 和用户命名的保存输出；
+                        # 无输出请求的线路也可能返回空字典，不强行补测量。
+                        "data": data,
+                        "header": {
+                            "name": sidecar.name,
+                            # memory_slots 是经典位数，creg_sizes 描述各寄存器；
+                            # Qiskit 据此格式化位串及多寄存器分隔，而非再次模拟。
+                            "memory_slots": sidecar.memory_slots,
+                            "creg_sizes": [list(x) for x in sidecar.creg_sizes],
+                            # header.metadata 保留调用者的线路 metadata。
+                            "metadata": sidecar.metadata,
+                        },
+                        # 实验级 metadata 则记录引擎版本、精度、方法与种子等。
+                        # 它与上面的用户 metadata 分开，避免互相覆盖。
+                        "metadata": {"flagquantum_qiskit": info},
+                    })
+                    sidecars.append(sidecar)
 
         # 7. 把两条路径产生的实验记录合并为标准 Qiskit Result。
         # get_counts(实验索引) 等选择操作沿用 experiments 的展开顺序。

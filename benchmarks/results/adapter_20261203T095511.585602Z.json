@@ -1,0 +1,89 @@
+{
+  "schema": "adapter_timing_v1",
+  "started_utc": "20261203T095511.585602Z",
+  "adapter_version": "0.3.0",
+  "versions": {
+    "qiskit": "2.6.2",
+    "flagquantum": "0.3.1",
+    "torch": "2.14.1+cpu"
+  },
+  "configuration": {
+    "device": "cpu",
+    "precision": "double",
+    "qubits": 4,
+    "shots": 16,
+    "warmups": 1,
+    "repeats": 2
+  },
+  "scope": "Instrumented full user workflow. No Aer comparison or peak-memory measurement. Not a published benchmark suite.",
+  "stages": {
+    "prepare_ms": "Shared preflight/conversion/noise preparation",
+    "execute_ms": "Real FQ execution including sampling and Python trajectory control; not kernel-only",
+    "other_run_ms": "Residual Result/Job construction and dispatch, including timing wrapper overhead",
+    "transpile_ms": "Qiskit transpile only; input circuit construction excluded"
+  },
+  "cases": [
+    {
+      "name": "ghz_terminal",
+      "runs": [
+        {
+          "transpile_ms": 4.893199948128313,
+          "prepare_ms": 0.46279997332021594,
+          "execute_ms": 3.4458000445738435,
+          "run_ms": 4.11440001334995,
+          "total_ms": 9.056599985342473,
+          "other_run_ms": 0.2057999954558909
+        },
+        {
+          "transpile_ms": 4.812899976968765,
+          "prepare_ms": 0.38759998278692365,
+          "execute_ms": 3.4214999759569764,
+          "run_ms": 4.000100016128272,
+          "total_ms": 8.868600009009242,
+          "other_run_ms": 0.19100005738437176
+        }
+      ],
+      "passed": true,
+      "median_ms": {
+        "transpile_ms": 4.853049962548539,
+        "prepare_ms": 0.4251999780535698,
+        "execute_ms": 3.43365001026541,
+        "run_ms": 4.057250014739111,
+        "total_ms": 8.962599997175857,
+        "other_run_ms": 0.19840002642013133
+      }
+    },
+    {
+      "name": "feedback_reset",
+      "runs": [
+        {
+          "transpile_ms": 5.143399990629405,
+          "prepare_ms": 0.58970000827685,
+          "execute_ms": 9.860400052275509,
+          "run_ms": 10.618200001772493,
+          "total_ms": 15.809700009413064,
+          "other_run_ms": 0.1680999412201345
+        },
+        {
+          "transpile_ms": 4.942999978084117,
+          "prepare_ms": 0.46280003152787685,
+          "execute_ms": 10.669999988749623,
+          "run_ms": 11.30309997824952,
+          "total_ms": 16.301599971484393,
+          "other_run_ms": 0.1702999579720199
+        }
+      ],
+      "passed": true,
+      "median_ms": {
+        "transpile_ms": 5.043199984356761,
+        "prepare_ms": 0.5262500199023634,
+        "execute_ms": 10.265200020512566,
+        "run_ms": 10.960649990011007,
+        "total_ms": 16.055649990448728,
+        "other_run_ms": 0.1691999495960772
+      }
+    }
+  ],
+  "completed": true,
+  "all_passed": true
+}

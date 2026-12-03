@@ -1,0 +1,87 @@
+{
+  "schema": "prepush_validation_v1",
+  "created_utc": "20261203T101313.746682Z",
+  "version": "0.3.0",
+  "all_passed": true,
+  "fixed_after_additional_tests": [
+    "Malformed version metadata caused diagnostics to raise instead of returning JSON",
+    "AdapterError could not be unpickled because its constructor requires contexts"
+  ],
+  "regression_before_fix": "3 failed, 1 passed (two metadata cases, serialization, optional Aer absence)",
+  "suites": {
+    "cpu": {
+      "tests": 267,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 21,
+      "passed": 246,
+      "seconds": 32.676,
+      "file": "tests/results/prepush_cpu_20261203T100929.8682234Z.xml",
+      "actual_cuda_tests": 0
+    },
+    "cuda": {
+      "tests": 267,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 267,
+      "seconds": 40.313,
+      "file": "tests/results/prepush_cuda_20261203T101027.0965146Z.xml",
+      "actual_cuda_tests": 21
+    }
+  },
+  "wheel_checks": [
+    {
+      "file": "tests/results/prepush_wheel_cpu_20261203T101124.7822040Z.json",
+      "device": "cpu",
+      "sha256": "4fdf3715a283f5659b85ff91cf0d1319bf8cfe69e801cd7ea57b03340ed143dc"
+    },
+    {
+      "file": "tests/results/prepush_wheel_cuda_20261203T101124.7822040Z.json",
+      "device": "cuda:0",
+      "sha256": "4fdf3715a283f5659b85ff91cf0d1319bf8cfe69e801cd7ea57b03340ed143dc"
+    }
+  ],
+  "limits": [
+    "set_statevector default-transpile semantics remain guarded; Issue #1 remains open",
+    "CI is checked after push; this report describes local prepush validation",
+    "Wheel tests reuse installed dependencies and are not fresh dependency installations"
+  ],
+  "source_hash_scope": "Local working-tree bytes; Git normalizes maintained source to LF on commit",
+  "source_sha256": {
+    "src/flagquantum_qiskit/backend.py": "a6d5575d29c2836d8a1d7dea1fe6540bc17f8de76b8845fc480547e8fa892d5e",
+    "src/flagquantum_qiskit/capabilities.py": "47345e0bfd2f891859fad263c8300c8f8b1dc9ff43db324700d892f88528571f",
+    "src/flagquantum_qiskit/contracts.py": "97edea25687917e0f9fb2aa73155df34d65002e3ada3c9e8114f5946297ca280",
+    "src/flagquantum_qiskit/conversion.py": "8d7fedfbdf611c5508c1cebd2d1898425edc0550f2a4f98023bc1278358d5936",
+    "src/flagquantum_qiskit/diagnostics.py": "e40eba9c8b4d5d99a1551effe14eb5677ff2a842bcd5b04f874296746f024885",
+    "src/flagquantum_qiskit/engine.py": "6deea9522be64b788a226fed5d7e297423eac5608ed816809264384f1db8810c",
+    "src/flagquantum_qiskit/errors.py": "758de5137e6c20434821711010df096f627e16f52823e59825833fe66e8ffad8",
+    "src/flagquantum_qiskit/fq_ops.py": "f6df7c213dee49b899b1589569120cb59d07129218a30e5d6284abadd8af8f03",
+    "src/flagquantum_qiskit/job.py": "d9fbb5e1d34464af4381ca4b1230c8a0eaa5791e8433fbc5b26af18b960a9e51",
+    "src/flagquantum_qiskit/noise.py": "8571093c936d10d5cc83c56a5d655a7057f7d8b0ca0e100160fb9f43a85fb206",
+    "src/flagquantum_qiskit/program.py": "1c15e010ccdb3fbdc1ab17c28475dffc61ece6930c121598117ff22a4f145ca2",
+    "src/flagquantum_qiskit/results.py": "bb641cdb1dcb94042cc9b77fb1aa79ba25ff5fb63d0b3486c3da7763d4ae42d4",
+    "src/flagquantum_qiskit/target.py": "671baacae781728b74e6f6e2c4d51f3e713fdcfbaab8e1b3905b4fd748623f33",
+    "src/flagquantum_qiskit/trajectory.py": "7e873ebaff03ef2f60d653317bef521b3420451cc61dc62f81871d752626af01",
+    "src/flagquantum_qiskit/validation.py": "159aab3ed9047324dfca6f6888f152875ecb31630b0ceca5348254b0fc91657c",
+    "src/flagquantum_qiskit/_version.py": "aed07e214aac88fea89ce7b1f7401e54c5b1d51055166b60137cd3b0ed3f9034",
+    "src/flagquantum_qiskit/__init__.py": "fb6edf670cf97e6959e846584a5991db2504668eea46c8b876e750e03050e0e8",
+    "src/flagquantum_qiskit/__main__.py": "09f4df82bb9f00095387e33ea637c2f9cb1175102739ac4016a1c5bb2eae20c1",
+    "tests/test_adapter_contract.py": "458ba871ba9240a3368d94c704872c573fb26aac9f6a82d08476c4364846d17b",
+    "tests/test_aer_compatibility.py": "6b8746b5a6bfe0c7149a6ada73e5f7b5eead4733d2a0ff6aec8cef1dbb1c13b4",
+    "tests/test_backend.py": "dac913e89362f9c50d836d8f1301fb0b0fc7b373e5d544ec31460a02ffa50636",
+    "tests/test_benchmarks.py": "c33d3ad9e70f85d68ad20e7dfb6976a4509bfc8d1dda4b87b8fe143c21c81460",
+    "tests/test_conversion.py": "c890a5fd82370323dca0b49621218dc79f60f8b15b17e85e7346fa472926fc06",
+    "tests/test_dynamic.py": "34965145c572567a0998d645f146868dd52fdd479d6ab4d4c2bef48076e25c0a",
+    "tests/test_gate_semantics.py": "c05875b45d8d878b2b1d74500a67cc5824ef7eac67471335ae09cea6a77c2a72",
+    "tests/test_gpu.py": "d6735d1ce5ebd83c9948ee435bbe17f404a5a45a42b32d22f8579fc8b6031f25",
+    "tests/test_noise.py": "7f96a5a7a8d3e925c5cad3cc46c55602892980a61df0a0bb00ce1d80ae378f97",
+    "tests/test_primitives.py": "1a9a19e8dae0a908aacfe610d81d0118ae088e70d971d0cb66e64df1c2f7a463",
+    "tests/test_user_circuits.py": "a15f5835845c5fee0676e726d6b502cd2aeeca9fd56473fd0b5678ce6f04a96e",
+    "tools/check_wheel.py": "f969c5295f9c25588e0fcc006acabf3ad3d0748ae9ac36b28c4d98250d6b1e4a",
+    "pyproject.toml": "74efcfe1c71b630fad7abf3a34d1fe1838375ad9240cc3075faa698310cc75bb",
+    ".github/workflows/cpu.yml": "296029010a7b553d8ede36a168a3f12dcce05b010c03505805b5232deba2b10c"
+  },
+  "wheel_sources_match": true,
+  "previously_tracked_evidence_unchanged": 58
+}

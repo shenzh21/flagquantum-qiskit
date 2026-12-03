@@ -1,0 +1,91 @@
+{
+  "started_utc": "20261203T095329.579112Z",
+  "wheel": "flagquantum_qiskit-0.3.0-py3-none-any.whl",
+  "device": "cpu",
+  "dependency_installation": "reuse caller packages; not a clean dependency download",
+  "all_passed": true,
+  "wheel_sha256": "7523e79035718099d5c48cd6f3b5567f51b70b4b5ffe998d0f0baac98de146a3",
+  "wheel_entries": [
+    "flagquantum_qiskit/__init__.py",
+    "flagquantum_qiskit/__main__.py",
+    "flagquantum_qiskit/_version.py",
+    "flagquantum_qiskit/backend.py",
+    "flagquantum_qiskit/capabilities.py",
+    "flagquantum_qiskit/contracts.py",
+    "flagquantum_qiskit/conversion.py",
+    "flagquantum_qiskit/diagnostics.py",
+    "flagquantum_qiskit/engine.py",
+    "flagquantum_qiskit/errors.py",
+    "flagquantum_qiskit/fq_ops.py",
+    "flagquantum_qiskit/job.py",
+    "flagquantum_qiskit/noise.py",
+    "flagquantum_qiskit/program.py",
+    "flagquantum_qiskit/results.py",
+    "flagquantum_qiskit/target.py",
+    "flagquantum_qiskit/trajectory.py",
+    "flagquantum_qiskit/validation.py",
+    "flagquantum_qiskit-0.3.0.dist-info/METADATA",
+    "flagquantum_qiskit-0.3.0.dist-info/WHEEL",
+    "flagquantum_qiskit-0.3.0.dist-info/entry_points.txt",
+    "flagquantum_qiskit-0.3.0.dist-info/top_level.txt",
+    "flagquantum_qiskit-0.3.0.dist-info/RECORD"
+  ],
+  "reused_dependency_directories": [
+    "D:\\vscodeprojs\\zhiyuan\\flagquantum-qiskit\\.venv\\Lib\\site-packages"
+  ],
+  "stdout": "{\"version\": \"0.3.0\", \"import\": \"C:\\\\Users\\\\hbs75\\\\AppData\\\\Local\\\\Temp\\\\fq-wheel-check-7c00vwaf\\\\venv\\\\Lib\\\\site-packages\\\\flagquantum_qiskit\\\\__init__.py\", \"counts\": {\"00\": 27, \"11\": 37}, \"diagnostics\": {\"schema_version\": 1, \"adapter_version\": \"0.3.0\", \"python\": \"3.11.9\", \"platform\": \"Windows-10-10.0.26300-SP0\", \"package_path\": \"C:\\\\Users\\\\hbs75\\\\AppData\\\\Local\\\\Temp\\\\fq-wheel-check-7c00vwaf\\\\venv\\\\Lib\\\\site-packages\\\\flagquantum_qiskit\\\\diagnostics.py\", \"requested\": {\"device\": \"cpu\", \"precision\": \"single\"}, \"dependencies\": {\"qiskit\": {\"installed\": \"2.6.2\", \"required\": \"==2.6.2\", \"optional\": false, \"compatible\": true}, \"flagquantum\": {\"installed\": \"0.3.1\", \"required\": \"==0.3.1\", \"optional\": false, \"compatible\": true}, \"torch\": {\"installed\": \"2.14.1+cpu\", \"required\": \">=2.11,<2.15\", \"optional\": false, \"compatible\": true}, \"qiskit-aer\": {\"installed\": \"0.18.4\", \"required\": \"==0.18.4\", \"optional\": true, \"compatible\": true}}, \"errors\": [], \"warnings\": [], \"execution_tested\": false, \"installed_distribution_version\": \"0.3.0\", \"normalized_device\": \"cpu\", \"ok\": true, \"next_step\": \"Run a real Bell circuit and relevant regression tests; prerequisite checks do not prove kernel/JIT compatibility.\"}, \"dynamic_feedback\": \"passed\"}\n",
+  "stderr": "",
+  "smoke": {
+    "version": "0.3.0",
+    "import": "C:\\Users\\hbs75\\AppData\\Local\\Temp\\fq-wheel-check-7c00vwaf\\venv\\Lib\\site-packages\\flagquantum_qiskit\\__init__.py",
+    "counts": {
+      "00": 27,
+      "11": 37
+    },
+    "diagnostics": {
+      "schema_version": 1,
+      "adapter_version": "0.3.0",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "package_path": "C:\\Users\\hbs75\\AppData\\Local\\Temp\\fq-wheel-check-7c00vwaf\\venv\\Lib\\site-packages\\flagquantum_qiskit\\diagnostics.py",
+      "requested": {
+        "device": "cpu",
+        "precision": "single"
+      },
+      "dependencies": {
+        "qiskit": {
+          "installed": "2.6.2",
+          "required": "==2.6.2",
+          "optional": false,
+          "compatible": true
+        },
+        "flagquantum": {
+          "installed": "0.3.1",
+          "required": "==0.3.1",
+          "optional": false,
+          "compatible": true
+        },
+        "torch": {
+          "installed": "2.14.1+cpu",
+          "required": ">=2.11,<2.15",
+          "optional": false,
+          "compatible": true
+        },
+        "qiskit-aer": {
+          "installed": "0.18.4",
+          "required": "==0.18.4",
+          "optional": true,
+          "compatible": true
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "execution_tested": false,
+      "installed_distribution_version": "0.3.0",
+      "normalized_device": "cpu",
+      "ok": true,
+      "next_step": "Run a real Bell circuit and relevant regression tests; prerequisite checks do not prove kernel/JIT compatibility."
+    },
+    "dynamic_feedback": "passed"
+  }
+}

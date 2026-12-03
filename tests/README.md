@@ -1,5 +1,10 @@
 # 验证范围
 
+0.3.0 新增 `test_adapter_contract.py`：能力查询副本隔离、缺依赖 CLI、预检不执行且不改输入/RNG、整批预检、嵌套错误位置、实际运行错误链、默认及 0–3 优化级别的 save 排列、CPU/CUDA 两精度、set 保护和安全转译。测试数和最新结果以本次 [验证记录](../VALIDATION.md) 为准，不把旧 226 项记录视为新增用例也已通过。
+
+自动流程见 `.github/workflows/cpu.yml`；目录外安装验证用 `tools/check_wheel.py`，与正式数值测试分开。诊断脚本或历史 `.py.txt` 不纳入 pytest 收集。
+
+
 测试中的 Qiskit `Statevector` 仅作独立参考；生产后端必须进入真实 FlagQuantum。`test_backend.py` 包装 `fq.Circuit.sample` 并禁止 Qiskit `Statevector` / `BasicSimulator` 的执行入口，检查执行来源。
 
 - `test_backend.py`：CPU counts、batch/memory和基础接口，包括位序、经典位映射、重复写位、多寄存器、相位、seed、默认选项和 RNG 隔离、容量与拒绝路径。

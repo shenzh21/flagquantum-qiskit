@@ -1,5 +1,14 @@
 # 架构与实现契约
 
+## 0.3.0 接口维护层
+
+`_version.py` 是构建和运行时版本唯一来源；包顶层延迟加载 Backend。`capabilities.py` 提供无引擎导入的静态兼容契约；`diagnostics.py` 与 `__main__.py` 提供安装/设备前置诊断。`errors.py` 定义兼容 QiskitError 的分阶段上下文，不改变数值执行来源。
+
+Backend 的 `_prepare` 是 `validate` 和 `run` 共用的完整准备入口；不演化/采样，可能分配矩阵和合成指令。`run` 内只准备一次；用户先 validate 再 run 则准备两次，不缓存跨调用状态。编译错误记录嵌套指令路径，执行错误至少定位实验，快路径不猜测引擎内部失败门。
+
+save_statevector 支持全位排列，输出仍为提交线路物理位序。set 保留 canonical 顺序保护，Issue #1 只部分修复。规范见 [CONTRACT.md](CONTRACT.md)，下方数值边界和历史结构说明继续适用；旧 SVG 中的 13 个模块不包含新增的接口维护模块。
+
+
 0.2.0，2026-11-19。第一阶段理想末端采样已扩展为基础 Aer 功能；实际范围见 [COMPATIBILITY.md](COMPATIBILITY.md)，运行证据见 [VALIDATION.md](VALIDATION.md)。第一阶段历史测试留在 `tests/drafts/phase1/`。本工具是适配包，不是独立重写的量子数值模拟器。
 
 ## 主流程

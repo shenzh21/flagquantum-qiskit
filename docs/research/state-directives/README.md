@@ -1,5 +1,8 @@
 # F1：全状态指令与转译排列
 
+**当前状态（0.3.0）：**full save 的完整排列已修复，set 仍保护拒绝。以下报告/归档描述 0.2 时的行为，保持原字节；重新运行 reproduce.py 会观察当前安装版本，不应预设 save 继续失败。正式回归见 `tests/test_adapter_contract.py` 和根目录 VALIDATION.md。
+
+
 这是诊断与研究资料，不是生产模块，也不由 pytest 自动收集。未修复问题及原因见 [研究结论](../../state-directive-research-20261123_150203.md)。
 
 `reproduce.py` 是整理后的最小可运行复现：使用当前已安装的适配器，比较 save/set 在默认转译与 `routing_method="none"` 下的表现。没有修改上游或适配器，没有 source injection，也没有研究阶段的内存补丁。

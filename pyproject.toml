@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flagquantum-qiskit"
-version = "0.2.0"
+dynamic = ["version"]
 description = "A Qiskit BackendV2 adapter for real FlagQuantum CPU and CUDA simulation"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
@@ -20,6 +20,12 @@ test = ["pytest>=8,<10", "build>=1.2,<2", "qiskit-aer==0.18.4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.scripts]
+flagquantum-qiskit = "flagquantum_qiskit.diagnostics:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "flagquantum_qiskit._version.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

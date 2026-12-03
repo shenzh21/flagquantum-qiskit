@@ -1,4 +1,35 @@
-# 0.2 验证记录
+# 验证记录
+
+## 0.3.0 发布前复核 — 2026-12-03
+
+追加测试实际发现并修复两项边界问题：损坏的版本 metadata 不再使诊断崩溃；AdapterError 可通过 pickle 保留错误原因和结构化上下文。新增 4 项正式测试（两种 metadata、序列化、可选 Aer 缺失），修复前 3 失败、1 通过，修复后全部通过。
+
+最终完整复跑：**CPU 246 passed、21 CUDA skipped；CUDA 环境 267 passed，其中 21 项实际 CUDA**。最终 wheel 在 CPU 和 CUDA single 下重新隔离安装，目录外核心测试全程禁止导入 Aer，Bell、动态反馈、版本/导入来源和 CLI 均通过。新 wheel 与最终包源码逐字节相符；此前 0.3.0 初轮 wheel/报告另存，不覆写其证据。
+
+[本轮复核记录](tests/results/prepush_validation_20261203T101313.746682Z.json) 包含最终测试和 wheel 报告索引。此处是提交前的本地证据；推送后的自动测试状态见 [GitHub Actions](https://github.com/shenzh21/flagquantum-qiskit/actions)。源码更新不自动创建 PyPI、tag 或 GitHub Release。Issue #1 仅 save 部分修复，set 的保护和其余已知差异仍保留。
+
+
+## 0.3.0 接口工程化验收 — 2026-12-03
+
+当前本地源码完成能力契约/诊断/预检/错误上下文、全态 save 排列修复、CI 与 wheel 验证入口。版本为 0.3.0，未提交/推送、未发布 Release/PyPI；set 转译语义问题仍保留保护，不能把本次通过解释成 Issue #1 全部修复。
+
+[本轮结构化记录](tests/results/adapter_contract_validation_20261203T095740.543283Z.json) 包含源文件/测试散列、执行命令、报告索引和限制；原有结果/夹具/历史草稿逐字节保持不变。
+
+| 验证 | 结果 |
+| --- | --- |
+| CPU 全套，Torch 2.14.1+cpu | **242 passed，21 CUDA skipped**；JUnit 时间约 88.99 秒 |
+| CUDA 环境全套，Torch 2.11.0+cu128 | **263 passed**；其中 **21 项实际 CUDA**，其余主要 CPU；JUnit 时间约 103.32 秒 |
+| CPU 与 CUDA single wheel smoke | 同一 0.3.0 wheel 分别隔离安装，从目录外通过真实 FQ Bell、动态反馈、版本/来源断言与两种 CLI 入口 |
+| 新用户示例 | state_output 与 diagnose_and_validate 实际通过 |
+| 适配器计时脚本 | CPU double / CUDA single，4 位/16 shots、GHZ 与动态反馈，各预热 1 次、测量 2 次；检查输出通过，不形成性能优劣结论 |
+| 其他 | Python 语法、YAML 结构和当前文档链接检查通过；GitHub workflow 尚未远端执行 |
+
+正式测试显式导入工作区 src，未使用旧 CPU wheel 作为被测实现。新 wheel 的 18 个包模块与验收源码逐字节核对；构建复用现有依赖，安装验证仅隔离适配器，不冒称新机器从零依赖安装。wheel 内 README 是构建时快照，本段验收记录于构建后新增，无需为测试数字重建 wheel。
+
+原始报告：[CPU 全套](tests/results/adapter_contract_cpu_20261203T094911.5014916Z.xml)、[CUDA 全套](tests/results/adapter_contract_cuda_20261203T095100.2877670Z.xml)、[CPU 安装](tests/results/adapter_wheel_cpu_20261203T095329.3378374Z.json)、[CUDA 安装](tests/results/adapter_wheel_cuda_20261203T095430.6578131Z.json)。
+
+## 以下为 0.2 历史验证记录
+
 
 当前源码更新、独立审查后已修复和未修复事项见 [交付整理](docs/delivery-2026-11-23.md)。下方“尚未推送”等状态保留其验收阶段的历史语境；本次提交已纳入相应实现，不重写历史结果。
 

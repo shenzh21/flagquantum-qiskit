@@ -1,0 +1,97 @@
+{
+  "started_utc": "20261203T101149.286167Z",
+  "wheel": "flagquantum_qiskit-0.3.0-py3-none-any.whl",
+  "device": "cuda:0",
+  "dependency_installation": "reuse caller packages; not a clean dependency download",
+  "all_passed": true,
+  "wheel_sha256": "4fdf3715a283f5659b85ff91cf0d1319bf8cfe69e801cd7ea57b03340ed143dc",
+  "wheel_entries": [
+    "flagquantum_qiskit/__init__.py",
+    "flagquantum_qiskit/__main__.py",
+    "flagquantum_qiskit/_version.py",
+    "flagquantum_qiskit/backend.py",
+    "flagquantum_qiskit/capabilities.py",
+    "flagquantum_qiskit/contracts.py",
+    "flagquantum_qiskit/conversion.py",
+    "flagquantum_qiskit/diagnostics.py",
+    "flagquantum_qiskit/engine.py",
+    "flagquantum_qiskit/errors.py",
+    "flagquantum_qiskit/fq_ops.py",
+    "flagquantum_qiskit/job.py",
+    "flagquantum_qiskit/noise.py",
+    "flagquantum_qiskit/program.py",
+    "flagquantum_qiskit/results.py",
+    "flagquantum_qiskit/target.py",
+    "flagquantum_qiskit/trajectory.py",
+    "flagquantum_qiskit/validation.py",
+    "flagquantum_qiskit-0.3.0.dist-info/METADATA",
+    "flagquantum_qiskit-0.3.0.dist-info/WHEEL",
+    "flagquantum_qiskit-0.3.0.dist-info/entry_points.txt",
+    "flagquantum_qiskit-0.3.0.dist-info/top_level.txt",
+    "flagquantum_qiskit-0.3.0.dist-info/RECORD"
+  ],
+  "reused_dependency_directories": [
+    "D:\\vscodeprojs\\zhiyuan\\flagquantum-qiskit\\.cache\\gpu-research\\venv\\Lib\\site-packages"
+  ],
+  "stdout": "{\"version\": \"0.3.0\", \"import\": \"C:\\\\Users\\\\hbs75\\\\AppData\\\\Local\\\\Temp\\\\fq-wheel-check-1zzar84h\\\\venv\\\\Lib\\\\site-packages\\\\flagquantum_qiskit\\\\__init__.py\", \"counts\": {\"11\": 34, \"00\": 30}, \"diagnostics\": {\"schema_version\": 1, \"adapter_version\": \"0.3.0\", \"python\": \"3.11.9\", \"platform\": \"Windows-10-10.0.26300-SP0\", \"package_path\": \"C:\\\\Users\\\\hbs75\\\\AppData\\\\Local\\\\Temp\\\\fq-wheel-check-1zzar84h\\\\venv\\\\Lib\\\\site-packages\\\\flagquantum_qiskit\\\\diagnostics.py\", \"requested\": {\"device\": \"cuda:0\", \"precision\": \"single\"}, \"dependencies\": {\"qiskit\": {\"installed\": \"2.6.2\", \"required\": \"==2.6.2\", \"optional\": false, \"compatible\": true}, \"flagquantum\": {\"installed\": \"0.3.1\", \"required\": \"==0.3.1\", \"optional\": false, \"compatible\": true}, \"torch\": {\"installed\": \"2.11.0+cu128\", \"required\": \">=2.11,<2.15\", \"optional\": false, \"compatible\": true}, \"qiskit-aer\": {\"installed\": \"0.18.4\", \"required\": \"==0.18.4\", \"optional\": true, \"compatible\": true}}, \"errors\": [], \"warnings\": [], \"execution_tested\": false, \"installed_distribution_version\": \"0.3.0\", \"normalized_device\": \"cuda:0\", \"cuda\": {\"runtime\": \"12.8\", \"device\": \"NVIDIA GeForce RTX 5070 Laptop GPU\", \"triton\": \"3.6.0\"}, \"ok\": true, \"next_step\": \"Run a real Bell circuit and relevant regression tests; prerequisite checks do not prove kernel/JIT compatibility.\"}, \"dynamic_feedback\": \"passed\", \"aer_import_blocked\": true}\n",
+  "stderr": "D:\\vscodeprojs\\zhiyuan\\flagquantum-qiskit\\.cache\\gpu-research\\venv\\Lib\\site-packages\\triton\\windows_utils.py:405: UserWarning: Failed to find CUDA.\n  warnings.warn(\"Failed to find CUDA.\")\n",
+  "smoke": {
+    "version": "0.3.0",
+    "import": "C:\\Users\\hbs75\\AppData\\Local\\Temp\\fq-wheel-check-1zzar84h\\venv\\Lib\\site-packages\\flagquantum_qiskit\\__init__.py",
+    "counts": {
+      "11": 34,
+      "00": 30
+    },
+    "diagnostics": {
+      "schema_version": 1,
+      "adapter_version": "0.3.0",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "package_path": "C:\\Users\\hbs75\\AppData\\Local\\Temp\\fq-wheel-check-1zzar84h\\venv\\Lib\\site-packages\\flagquantum_qiskit\\diagnostics.py",
+      "requested": {
+        "device": "cuda:0",
+        "precision": "single"
+      },
+      "dependencies": {
+        "qiskit": {
+          "installed": "2.6.2",
+          "required": "==2.6.2",
+          "optional": false,
+          "compatible": true
+        },
+        "flagquantum": {
+          "installed": "0.3.1",
+          "required": "==0.3.1",
+          "optional": false,
+          "compatible": true
+        },
+        "torch": {
+          "installed": "2.11.0+cu128",
+          "required": ">=2.11,<2.15",
+          "optional": false,
+          "compatible": true
+        },
+        "qiskit-aer": {
+          "installed": "0.18.4",
+          "required": "==0.18.4",
+          "optional": true,
+          "compatible": true
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "execution_tested": false,
+      "installed_distribution_version": "0.3.0",
+      "normalized_device": "cuda:0",
+      "cuda": {
+        "runtime": "12.8",
+        "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "triton": "3.6.0"
+      },
+      "ok": true,
+      "next_step": "Run a real Bell circuit and relevant regression tests; prerequisite checks do not prove kernel/JIT compatibility."
+    },
+    "dynamic_feedback": "passed",
+    "aer_import_blocked": true
+  }
+}
